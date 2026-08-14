@@ -41,16 +41,19 @@ pyloudnorm
 torchaudio
 
 # Kokoro TTS (lightweight 82M-param engine)
+# NOTE (fork patch): upstream requests misaki[en,ja,zh] for Kokoro's
+# Japanese/Chinese preset voices. The ja/zh extras pull pyopenjtalk and
+# fugashi/MeCab, both of which need a C/C++ compiler (CMake+nmake) to build
+# on Windows — i.e. Visual Studio Build Tools, which this install deliberately
+# skips (B1 path: no Rust, no VS Build Tools). We only use Qwen3-TTS for
+# Russian cloning and never touch Kokoro's ja/zh presets, so this is dropped
+# to misaki[en] only. Re-check this patch on every `just setup` after an
+# upstream merge — see OPERATIONS.md.
 kokoro>=0.9.4
-misaki[en,ja,zh]>=0.9.4
+misaki[en]>=0.9.4
 # spacy model for misaki English G2P — must be pre-installed or misaki
 # tries spacy.cli.download() at runtime which crashes frozen builds
 en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
-# fugashi (pulled in by misaki[ja]) needs a MeCab dictionary on disk.
-# unidic-lite ships one inside the wheel (~50MB); the full `unidic` package
-# requires `python -m unidic download` (~526MB) which breaks frozen builds
-# for the same reason en_core_web_sm does.
-unidic-lite>=1.0.8
 
 # Audio processing
 librosa>=0.10.0
